@@ -37,5 +37,17 @@ def init_db():
         )
         """
     )
+    # Durable, reviewable record of every refund taken from the ops console (THE-16).
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS refunds_audit (
+            id              INTEGER PRIMARY KEY AUTOINCREMENT,
+            transaction_id  TEXT NOT NULL,
+            customer_id     TEXT NOT NULL,
+            amount_cents    INTEGER NOT NULL,
+            refunded_at     TEXT NOT NULL
+        )
+        """
+    )
     conn.commit()
     conn.close()

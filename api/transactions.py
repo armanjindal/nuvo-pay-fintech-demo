@@ -1,5 +1,5 @@
 """Read-only endpoints that power the ops dashboard: list, detail, health."""
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 
 from api.db import connect
 
@@ -8,6 +8,7 @@ router = APIRouter()
 
 @router.get("/transactions")
 def list_transactions(
+    response: Response,
     status: str | None = None,
     card_brand: str | None = None,
     search: str | None = None,
@@ -31,11 +32,16 @@ def list_transactions(
 
     clause = ("WHERE " + " AND ".join(where)) if where else ""
     conn = connect()
+    # Total rows matching the filters (before limit/offset) so the UI can paginate.
+    total = conn.execute(
+        f"SELECT COUNT(*) FROM transactions {clause}", params
+    ).fetchone()[0]
     rows = conn.execute(
         f"SELECT * FROM transactions {clause} ORDER BY created_at DESC LIMIT ? OFFSET ?",
         (*params, limit, offset),
     ).fetchall()
     conn.close()
+    response.headers["X-Total-Count"] = str(total)
     return [dict(r) for r in rows]
 
 

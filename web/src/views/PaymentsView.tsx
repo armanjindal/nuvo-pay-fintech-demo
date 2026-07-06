@@ -3,6 +3,7 @@ import {
   EMPTY_FILTERS,
   fetchMetrics,
   fetchTransactions,
+  PAGE_SIZE,
   type Filters,
   type Metrics,
   type Transaction,
@@ -11,24 +12,34 @@ import StatCards from '../components/StatCards'
 import FiltersBar from '../components/Filters'
 import TransactionsTable from '../components/TransactionsTable'
 import TransactionDrawer from '../components/TransactionDrawer'
+import Pagination from '../components/Pagination'
 
 const dupKey = (t: Transaction) => `${t.customer_id}|${t.merchant}|${t.amount_cents}|${t.card_last4}`
 
 export default function PaymentsView() {
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS)
+  const [offset, setOffset] = useState(0)
   const [transactions, setTransactions] = useState<Transaction[]>([])
+  const [total, setTotal] = useState(0)
   const [metrics, setMetrics] = useState<Metrics | null>(null)
   const [selected, setSelected] = useState<Transaction | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  // Refetch when filters change, then poll every 3s so the table feels live.
+  // Changing filters starts the result set over from the first page.
+  const changeFilters = (f: Filters) => {
+    setFilters(f)
+    setOffset(0)
+  }
+
+  // Refetch when filters or page change, then poll every 3s so the table feels live.
   useEffect(() => {
     let active = true
     const load = () =>
-      Promise.all([fetchTransactions(filters), fetchMetrics()])
-        .then(([txns, m]) => {
+      Promise.all([fetchTransactions(filters, offset), fetchMetrics()])
+        .then(([page, m]) => {
           if (!active) return
-          setTransactions(txns)
+          setTransactions(page.items)
+          setTotal(page.total)
           setMetrics(m)
           setError(null)
         })
@@ -39,7 +50,14 @@ export default function PaymentsView() {
       active = false
       clearInterval(id)
     }
-  }, [filters])
+  }, [filters, offset])
+
+  // A confirmed refund flips the row (and the open drawer) to `refunded` immediately,
+  // without waiting for the next poll or a page reload.
+  const handleRefunded = (updated: Transaction) => {
+    setTransactions((prev) => prev.map((t) => (t.id === updated.id ? updated : t)))
+    setSelected((cur) => (cur && cur.id === updated.id ? updated : cur))
+  }
 
   // A duplicate charge = same customer + merchant + amount + card seen more than once.
   const isDuplicate = useMemo(() => {
@@ -56,15 +74,22 @@ export default function PaymentsView() {
       </header>
 
       {metrics && <StatCards metrics={metrics} />}
-      <FiltersBar filters={filters} onChange={setFilters} />
+      <FiltersBar filters={filters} onChange={changeFilters} />
 
       {error ? (
         <p className="error">Can’t reach the API — is it running on :8000? ({error})</p>
       ) : null}
 
       <TransactionsTable transactions={transactions} isDuplicate={isDuplicate} onSelect={setSelected} />
+      <Pagination offset={offset} pageSize={PAGE_SIZE} total={total} onChange={setOffset} />
 
-      {selected && <TransactionDrawer transaction={selected} onClose={() => setSelected(null)} />}
+      {selected && (
+        <TransactionDrawer
+          transaction={selected}
+          onClose={() => setSelected(null)}
+          onRefunded={handleRefunded}
+        />
+      )}
     </>
   )
 }

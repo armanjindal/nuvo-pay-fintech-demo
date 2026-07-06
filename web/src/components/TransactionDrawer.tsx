@@ -1,15 +1,39 @@
-import type { Transaction } from '../api'
+import { useState } from 'react'
+import { refundTransaction, type Transaction } from '../api'
 import { BRAND_LABEL, date, money } from '../format'
 
-// Read-only detail panel. The refund action for PAY-142 gets added here in Beat 1.
+// Detail panel with the refund action for THE-16. Refunds are only offered on completed
+// (succeeded) charges, behind a confirmation step that shows the amount and customer.
 export default function TransactionDrawer({
   transaction,
   onClose,
+  onRefunded,
 }: {
   transaction: Transaction
   onClose: () => void
+  onRefunded: (t: Transaction) => void
 }) {
   const t = transaction
+  const [confirming, setConfirming] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const canRefund = t.status === 'succeeded'
+
+  const doRefund = async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      const updated = await refundTransaction(t.id)
+      onRefunded(updated) // lifts the refunded status into the table + drawer live
+      setConfirming(false)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const rows: [string, string][] = [
     ['Transaction ID', t.id],
     ['Amount', money(t.amount_cents, t.currency)],
@@ -40,6 +64,36 @@ export default function TransactionDrawer({
             </div>
           ))}
         </dl>
+
+        {canRefund ? (
+          <div className="drawer-actions">
+            {error ? <p className="refund-error">{error}</p> : null}
+            {confirming ? (
+              <div className="refund-confirm">
+                <p className="refund-prompt">
+                  Refund {money(t.amount_cents, t.currency)} to{' '}
+                  <span className="mono">{t.customer_id}</span>?
+                </p>
+                <div className="refund-confirm-buttons">
+                  <button
+                    className="btn btn-ghost"
+                    onClick={() => setConfirming(false)}
+                    disabled={busy}
+                  >
+                    Cancel
+                  </button>
+                  <button className="btn btn-danger" onClick={doRefund} disabled={busy}>
+                    {busy ? 'Refunding…' : 'Confirm refund'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button className="btn btn-danger" onClick={() => setConfirming(true)}>
+                Refund
+              </button>
+            )}
+          </div>
+        ) : null}
       </aside>
     </div>
   )
