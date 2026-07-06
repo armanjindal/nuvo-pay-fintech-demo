@@ -17,6 +17,9 @@
       "Bash(ruff *)",
       "Bash(npm run *)"
     ],
+    "ask": [
+      "Edit(./api/**)"
+    ],
     "deny": [
       "Edit(./CLAUDE.md)",
       "Edit(./.claude/**)",
