@@ -1,7 +1,7 @@
 import type { Transaction } from '../api'
 import { BRAND_LABEL, date, money } from '../format'
 
-// Read-only detail panel. The refund action for PAY-142 gets added here in Beat 1.
+// Read-only detail panel.
 export default function TransactionDrawer({
   transaction,
   onClose,

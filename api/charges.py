@@ -12,7 +12,7 @@ from api.db import connect, BASE_DIR
 
 router = APIRouter()
 
-# Tests point NOVAPAY_LOG at a throwaway file so they never dirty the demo log.
+# Tests point NOVAPAY_LOG at a throwaway file so they never dirty the local log.
 LOG_PATH = Path(os.environ.get("NOVAPAY_LOG", BASE_DIR / "ops" / "logs" / "api.log"))
 
 

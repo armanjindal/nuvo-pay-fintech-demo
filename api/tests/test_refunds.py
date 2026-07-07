@@ -1,6 +1,6 @@
 """Tests for POST /transactions/{id}/refund.  Run:  python -m pytest api/tests
 
-The refund path ships working and green — it is the endpoint Beat 1 wires a UI to.
+The refund path ships working and green — the ops console wires a UI to it.
 """
 import os
 import tempfile

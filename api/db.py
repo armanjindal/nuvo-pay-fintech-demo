@@ -8,7 +8,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Tests point NOVAPAY_DB at a throwaway file so they never touch demo data.
+# Tests point NOVAPAY_DB at a throwaway file so they never touch local data.
 DB_PATH = Path(os.environ.get("NOVAPAY_DB", BASE_DIR / "novapay.db"))
 
 
