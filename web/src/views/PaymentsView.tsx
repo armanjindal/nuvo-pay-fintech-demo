@@ -42,10 +42,15 @@ export default function PaymentsView() {
   }, [filters])
 
   // A duplicate charge = same customer + merchant + amount + card seen more than once.
+  // Only succeeded charges count, so a refunded charge stops showing the badge — matching
+  // the dashboard's duplicates metric once a duplicate is resolved.
   const isDuplicate = useMemo(() => {
     const counts = new Map<string, number>()
-    for (const t of transactions) counts.set(dupKey(t), (counts.get(dupKey(t)) ?? 0) + 1)
-    return (t: Transaction) => (counts.get(dupKey(t)) ?? 0) > 1
+    for (const t of transactions) {
+      if (t.status !== 'succeeded') continue
+      counts.set(dupKey(t), (counts.get(dupKey(t)) ?? 0) + 1)
+    }
+    return (t: Transaction) => t.status === 'succeeded' && (counts.get(dupKey(t)) ?? 0) > 1
   }, [transactions])
 
   return (

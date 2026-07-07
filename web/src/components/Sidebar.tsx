@@ -1,4 +1,4 @@
-export type View = 'payments' | 'customers' | 'disputes' | 'settings'
+export type View = 'payments' | 'refunds' | 'customers' | 'disputes' | 'settings'
 
 // Minimal inline icons so we stay free of an icon library.
 const ICONS: Record<View, React.ReactNode> = {
@@ -6,6 +6,12 @@ const ICONS: Record<View, React.ReactNode> = {
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
       <rect x="1.5" y="3" width="13" height="10" rx="2" />
       <line x1="1.5" y1="6.5" x2="14.5" y2="6.5" />
+    </svg>
+  ),
+  refunds: (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+      <path d="M3.5 7.5l-2-2 2-2" />
+      <path d="M1.5 5.5h8a4 4 0 0 1 0 8H5" />
     </svg>
   ),
   customers: (
@@ -30,6 +36,7 @@ const ICONS: Record<View, React.ReactNode> = {
 
 const NAV: { id: View; label: string }[] = [
   { id: 'payments', label: 'Payments' },
+  { id: 'refunds', label: 'Refunds' },
   { id: 'customers', label: 'Customers' },
   { id: 'disputes', label: 'Disputes' },
   { id: 'settings', label: 'Settings' },

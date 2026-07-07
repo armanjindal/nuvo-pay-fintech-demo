@@ -28,6 +28,16 @@ export type Customer = {
   total_cents: number
 }
 
+export type Refund = {
+  id: string
+  transaction_id: string
+  customer_id: string
+  merchant: string
+  amount_cents: number
+  currency: string
+  created_at: string
+}
+
 export type Filters = {
   status: string // '' = all
   search: string
@@ -43,6 +53,15 @@ async function get<T>(path: string): Promise<T> {
   return res.json()
 }
 
+// POST helper that surfaces the API's `detail` message (e.g. "cannot refund a
+// refunded transaction") so the UI can explain exactly why an action failed.
+async function post<T>(path: string): Promise<T> {
+  const res = await fetch(path, { method: 'POST' })
+  const body = await res.json().catch(() => null)
+  if (!res.ok) throw new Error(body?.detail ?? `POST ${path} failed: ${res.status}`)
+  return body as T
+}
+
 export function fetchTransactions(filters: Filters): Promise<Transaction[]> {
   const p = new URLSearchParams({ limit: '100' })
   if (filters.status) p.set('status', filters.status)
@@ -54,3 +73,6 @@ export function fetchTransactions(filters: Filters): Promise<Transaction[]> {
 
 export const fetchMetrics = () => get<Metrics>('/metrics')
 export const fetchCustomers = () => get<Customer[]>('/customers')
+export const fetchRefunds = () => get<Refund[]>('/refunds')
+export const refundTransaction = (id: string) =>
+  post<Transaction>(`/transactions/${id}/refund`)

@@ -37,5 +37,20 @@ def init_db():
         )
         """
     )
+    # Audit trail: one row per refund issued, so every refund is traceable and the
+    # Refunds page can show a history with the time each one happened.
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS refunds (
+            id              TEXT PRIMARY KEY,
+            transaction_id  TEXT NOT NULL,
+            customer_id     TEXT NOT NULL,
+            merchant        TEXT NOT NULL,
+            amount_cents    INTEGER NOT NULL,
+            currency        TEXT NOT NULL DEFAULT 'usd',
+            created_at      TEXT NOT NULL
+        )
+        """
+    )
     conn.commit()
     conn.close()
