@@ -21,8 +21,6 @@
       "Edit(./api/**)"
     ],
     "deny": [
-      "Edit(./CLAUDE.md)",
-      "Edit(./.claude/**)",
       "Edit(./.github/**)",
       "Bash(rm *)",
       "Bash(curl *)",
