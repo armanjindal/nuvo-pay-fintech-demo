@@ -20,11 +20,13 @@ def metrics():
     flagged = scalar("SELECT COUNT(*) FROM transactions WHERE fraud_flagged = 1")
 
     # A duplicate charge is a (customer, merchant, amount, card) combination that appears
-    # more than once. We count the extra rows beyond the first in each such group.
+    # more than once. We count the extra rows beyond the first in each such group. Refunded
+    # charges are excluded, so refunding a duplicate takes it out of this number.
     duplicates = scalar(
         """
         SELECT COALESCE(SUM(n - 1), 0) FROM (
             SELECT COUNT(*) AS n FROM transactions
+            WHERE status = 'succeeded'
             GROUP BY customer_id, merchant, amount_cents, card_last4
             HAVING COUNT(*) > 1
         )

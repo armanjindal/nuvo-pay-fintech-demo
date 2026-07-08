@@ -43,6 +43,16 @@ async function get<T>(path: string): Promise<T> {
   return res.json()
 }
 
+async function post<T>(path: string): Promise<T> {
+  const res = await fetch(path, { method: 'POST' })
+  if (!res.ok) {
+    // Surface the API's error message (e.g. "cannot refund a refunded transaction").
+    const detail = await res.json().then((b) => b?.detail).catch(() => null)
+    throw new Error(detail ?? `POST ${path} failed: ${res.status}`)
+  }
+  return res.json()
+}
+
 export function fetchTransactions(filters: Filters): Promise<Transaction[]> {
   const p = new URLSearchParams({ limit: '100' })
   if (filters.status) p.set('status', filters.status)
@@ -54,3 +64,6 @@ export function fetchTransactions(filters: Filters): Promise<Transaction[]> {
 
 export const fetchMetrics = () => get<Metrics>('/metrics')
 export const fetchCustomers = () => get<Customer[]>('/customers')
+
+export const refundTransaction = (id: string) =>
+  post<Transaction>(`/transactions/${id}/refund`)

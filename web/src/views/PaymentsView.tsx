@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   EMPTY_FILTERS,
   fetchMetrics,
   fetchTransactions,
+  refundTransaction,
   type Filters,
   type Metrics,
   type Transaction,
@@ -21,25 +22,32 @@ export default function PaymentsView() {
   const [selected, setSelected] = useState<Transaction | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  // Refetch when filters change, then poll every 3s so the table feels live.
-  useEffect(() => {
-    let active = true
-    const load = () =>
+  const reload = useCallback(
+    () =>
       Promise.all([fetchTransactions(filters), fetchMetrics()])
         .then(([txns, m]) => {
-          if (!active) return
           setTransactions(txns)
           setMetrics(m)
           setError(null)
         })
-        .catch((e) => active && setError(String(e)))
-    load()
-    const id = setInterval(load, 3000)
-    return () => {
-      active = false
-      clearInterval(id)
-    }
-  }, [filters])
+        .catch((e) => setError(String(e))),
+    [filters],
+  )
+
+  // Refetch when filters change, then poll every 3s so the table feels live.
+  useEffect(() => {
+    reload()
+    const id = setInterval(reload, 3000)
+    return () => clearInterval(id)
+  }, [reload])
+
+  // Issue the refund, then refresh: the drawer badge updates from the POST response and
+  // the table + dashboard numbers refresh immediately rather than on the next poll.
+  const handleRefund = async (t: Transaction) => {
+    const updated = await refundTransaction(t.id)
+    setSelected(updated)
+    await reload()
+  }
 
   // A duplicate charge = same customer + merchant + amount + card seen more than once.
   const isDuplicate = useMemo(() => {
@@ -64,7 +72,13 @@ export default function PaymentsView() {
 
       <TransactionsTable transactions={transactions} isDuplicate={isDuplicate} onSelect={setSelected} />
 
-      {selected && <TransactionDrawer transaction={selected} onClose={() => setSelected(null)} />}
+      {selected && (
+        <TransactionDrawer
+          transaction={selected}
+          onClose={() => setSelected(null)}
+          onRefund={handleRefund}
+        />
+      )}
     </>
   )
 }
