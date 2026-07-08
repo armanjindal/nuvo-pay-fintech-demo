@@ -1,15 +1,38 @@
-import type { Transaction } from '../api'
+import { useState } from 'react'
+import { refundTransaction, type Transaction } from '../api'
 import { BRAND_LABEL, date, money } from '../format'
 
-// Read-only detail panel.
+// Transaction detail panel, with a Refund action for support agents.
 export default function TransactionDrawer({
   transaction,
   onClose,
+  onRefunded,
 }: {
   transaction: Transaction
   onClose: () => void
+  onRefunded: (updated: Transaction) => void
 }) {
   const t = transaction
+  const [confirming, setConfirming] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const canRefund = t.status === 'succeeded'
+
+  async function doRefund() {
+    setBusy(true)
+    setError(null)
+    try {
+      const updated = await refundTransaction(t.id)
+      setConfirming(false)
+      onRefunded(updated)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const rows: [string, string][] = [
     ['Transaction ID', t.id],
     ['Amount', money(t.amount_cents, t.currency)],
@@ -40,7 +63,48 @@ export default function TransactionDrawer({
             </div>
           ))}
         </dl>
+
+        <div className="drawer-actions">
+          {canRefund ? (
+            <button className="btn-refund" onClick={() => setConfirming(true)}>
+              Refund
+            </button>
+          ) : (
+            <p className="drawer-note">
+              This charge is {t.status} and can’t be refunded.
+            </p>
+          )}
+          {error ? <p className="error">{error}</p> : null}
+        </div>
       </aside>
+
+      {confirming ? (
+        <div className="confirm-overlay" onClick={(e) => e.stopPropagation()}>
+          <div className="confirm-dialog" role="alertdialog" aria-modal="true">
+            <h2>Refund this charge?</h2>
+            <p className="confirm-lead">This moves money back to the customer and can’t be undone.</p>
+            <dl className="confirm-detail">
+              <div className="detail-row">
+                <dt>Amount</dt>
+                <dd className="mono">{money(t.amount_cents, t.currency)}</dd>
+              </div>
+              <div className="detail-row">
+                <dt>Customer</dt>
+                <dd className="mono">{t.customer_id}</dd>
+              </div>
+            </dl>
+            {error ? <p className="error">{error}</p> : null}
+            <div className="confirm-buttons">
+              <button className="btn-cancel" onClick={() => setConfirming(false)} disabled={busy}>
+                Cancel
+              </button>
+              <button className="btn-refund" onClick={doRefund} disabled={busy}>
+                {busy ? 'Refunding…' : `Refund ${money(t.amount_cents, t.currency)}`}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }

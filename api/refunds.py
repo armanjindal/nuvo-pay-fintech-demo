@@ -3,8 +3,11 @@
 Pre-built and tested. Refund only flips status, which keeps the dashboard and the
 duplicate analysis easy to read.
 """
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, HTTPException
 
+from api.charges import log_request
 from api.db import connect
 
 router = APIRouter()
@@ -27,4 +30,15 @@ def refund(txn_id: str):
     conn.commit()
     updated = conn.execute("SELECT * FROM transactions WHERE id = ?", (txn_id,)).fetchone()
     conn.close()
+
+    # Compliance: every refund moves money, so record it server-side. Amount and ids
+    # only — never card numbers. Finance pulls this if a customer disputes.
+    log_request({
+        "ts": datetime.now(timezone.utc).isoformat(),
+        "route": "/transactions/{id}/refund",
+        "transaction_id": txn_id,
+        "amount_cents": updated["amount_cents"],
+        "status": 200,
+    })
+
     return dict(updated)

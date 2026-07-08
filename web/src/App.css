@@ -471,3 +471,98 @@
   margin-bottom: 16px;
   font-size: 14px;
 }
+
+/* ---------- Refund action ---------- */
+.drawer-actions {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.drawer-actions .error {
+  margin-top: 12px;
+  margin-bottom: 0;
+}
+
+.drawer-note {
+  color: var(--muted);
+  font-size: 13.5px;
+  margin: 0;
+}
+
+.btn-refund {
+  border: none;
+  background: var(--brand);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-refund:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.btn-cancel {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-cancel:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 20, 32, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+}
+
+.confirm-dialog {
+  width: 380px;
+  max-width: 92vw;
+  background: var(--panel);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 12px 40px rgba(15, 20, 32, 0.24);
+}
+
+.confirm-dialog h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
+  color: var(--ink);
+}
+
+.confirm-lead {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.confirm-detail {
+  margin: 0 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 4px 14px;
+}
+
+.confirm-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
