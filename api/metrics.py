@@ -21,10 +21,12 @@ def metrics():
 
     # A duplicate charge is a (customer, merchant, amount, card) combination that appears
     # more than once. We count the extra rows beyond the first in each such group.
+    # Refunded charges are resolved, so they no longer count toward the incident number.
     duplicates = scalar(
         """
         SELECT COALESCE(SUM(n - 1), 0) FROM (
             SELECT COUNT(*) AS n FROM transactions
+            WHERE status = 'succeeded'
             GROUP BY customer_id, merchant, amount_cents, card_last4
             HAVING COUNT(*) > 1
         )

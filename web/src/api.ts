@@ -54,3 +54,18 @@ export function fetchTransactions(filters: Filters): Promise<Transaction[]> {
 
 export const fetchMetrics = () => get<Metrics>('/metrics')
 export const fetchCustomers = () => get<Customer[]>('/customers')
+
+export async function refundTransaction(id: string): Promise<Transaction> {
+  const res = await fetch(`/transactions/${id}/refund`, { method: 'POST' })
+  if (!res.ok) {
+    let detail = `refund failed: ${res.status}`
+    try {
+      const body = await res.json()
+      if (body?.detail) detail = body.detail
+    } catch {
+      // non-JSON error body — fall back to the status message above
+    }
+    throw new Error(detail)
+  }
+  return res.json()
+}

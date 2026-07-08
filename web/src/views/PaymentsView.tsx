@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   EMPTY_FILTERS,
   fetchMetrics,
@@ -42,11 +42,24 @@ export default function PaymentsView() {
   }, [filters])
 
   // A duplicate charge = same customer + merchant + amount + card seen more than once.
+  // Refunded charges are resolved, so they drop out of the duplicate grouping — keeping
+  // the table badge and the dashboard "Duplicate charges" number in step.
   const isDuplicate = useMemo(() => {
     const counts = new Map<string, number>()
-    for (const t of transactions) counts.set(dupKey(t), (counts.get(dupKey(t)) ?? 0) + 1)
-    return (t: Transaction) => (counts.get(dupKey(t)) ?? 0) > 1
+    for (const t of transactions) {
+      if (t.status === 'refunded') continue
+      counts.set(dupKey(t), (counts.get(dupKey(t)) ?? 0) + 1)
+    }
+    return (t: Transaction) => t.status !== 'refunded' && (counts.get(dupKey(t)) ?? 0) > 1
   }, [transactions])
+
+  // A refund succeeded: reflect the new status in the table and drawer immediately, and
+  // pull fresh metrics so Refunded / Duplicate charges update without waiting for the poll.
+  const handleRefunded = useCallback((updated: Transaction) => {
+    setTransactions((prev) => prev.map((t) => (t.id === updated.id ? updated : t)))
+    setSelected((cur) => (cur && cur.id === updated.id ? updated : cur))
+    fetchMetrics().then(setMetrics).catch(() => {})
+  }, [])
 
   return (
     <>
@@ -64,7 +77,13 @@ export default function PaymentsView() {
 
       <TransactionsTable transactions={transactions} isDuplicate={isDuplicate} onSelect={setSelected} />
 
-      {selected && <TransactionDrawer transaction={selected} onClose={() => setSelected(null)} />}
+      {selected && (
+        <TransactionDrawer
+          transaction={selected}
+          onClose={() => setSelected(null)}
+          onRefunded={handleRefunded}
+        />
+      )}
     </>
   )
 }
