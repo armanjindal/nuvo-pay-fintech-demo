@@ -54,3 +54,14 @@ export function fetchTransactions(filters: Filters): Promise<Transaction[]> {
 
 export const fetchMetrics = () => get<Metrics>('/metrics')
 export const fetchCustomers = () => get<Customer[]>('/customers')
+
+// Issue a refund. Surfaces the API's `detail` message so the UI can explain failures
+// (e.g. a charge that's already refunded).
+export async function refundTransaction(id: string): Promise<Transaction> {
+  const res = await fetch(`/transactions/${id}/refund`, { method: 'POST' })
+  if (!res.ok) {
+    const detail = await res.json().then((b) => b?.detail).catch(() => null)
+    throw new Error(detail || `Refund failed (${res.status})`)
+  }
+  return res.json()
+}
