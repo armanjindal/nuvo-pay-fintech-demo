@@ -54,3 +54,14 @@ export function fetchTransactions(filters: Filters): Promise<Transaction[]> {
 
 export const fetchMetrics = () => get<Metrics>('/metrics')
 export const fetchCustomers = () => get<Customer[]>('/customers')
+
+// Refund moves money, so it's a POST. The API returns the updated transaction; on failure
+// (e.g. 409 when the charge is already refunded) we surface the server's `detail` message.
+export async function refundTransaction(id: string): Promise<Transaction> {
+  const res = await fetch(`/transactions/${id}/refund`, { method: 'POST' })
+  if (!res.ok) {
+    const detail = await res.json().then((b) => b?.detail).catch(() => null)
+    throw new Error(detail || `Refund failed: ${res.status}`)
+  }
+  return res.json()
+}

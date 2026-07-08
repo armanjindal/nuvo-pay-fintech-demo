@@ -1,10 +1,14 @@
 """POST /transactions/{id}/refund — flip a succeeded charge to refunded.
 
-Pre-built and tested. Refund only flips status, which keeps the dashboard and the
-duplicate analysis easy to read.
+Flipping status keeps the dashboard and the duplicate analysis easy to read. Because a
+refund moves money, every refund is also recorded server-side in the API log (transaction,
+amount, timestamp) so Finance can reconcile disputes.
 """
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, HTTPException
 
+from api.charges import log_request
 from api.db import connect
 
 router = APIRouter()
@@ -27,4 +31,15 @@ def refund(txn_id: str):
     conn.commit()
     updated = conn.execute("SELECT * FROM transactions WHERE id = ?", (txn_id,)).fetchone()
     conn.close()
+
+    # Compliance: money moved, so record it. No card fields logged (last-four only lives
+    # elsewhere; nothing PAN-like is written here).
+    log_request({
+        "ts": datetime.now(timezone.utc).isoformat(),
+        "route": f"/transactions/{txn_id}/refund",
+        "transaction_id": txn_id,
+        "amount_cents": row["amount_cents"],
+        "status": 200,
+    })
+
     return dict(updated)

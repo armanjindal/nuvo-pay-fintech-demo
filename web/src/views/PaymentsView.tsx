@@ -3,6 +3,7 @@ import {
   EMPTY_FILTERS,
   fetchMetrics,
   fetchTransactions,
+  refundTransaction,
   type Filters,
   type Metrics,
   type Transaction,
@@ -41,6 +42,15 @@ export default function PaymentsView() {
     }
   }, [filters])
 
+  // Refund, then reflect it immediately (no reload): update the table row, the open drawer,
+  // and the dashboard metrics. The 3s poll would eventually catch up, but this is instant.
+  async function handleRefund(id: string) {
+    const updated = await refundTransaction(id)
+    setTransactions((prev) => prev.map((t) => (t.id === updated.id ? updated : t)))
+    setSelected(updated)
+    setMetrics(await fetchMetrics())
+  }
+
   // A duplicate charge = same customer + merchant + amount + card seen more than once.
   const isDuplicate = useMemo(() => {
     const counts = new Map<string, number>()
@@ -64,7 +74,13 @@ export default function PaymentsView() {
 
       <TransactionsTable transactions={transactions} isDuplicate={isDuplicate} onSelect={setSelected} />
 
-      {selected && <TransactionDrawer transaction={selected} onClose={() => setSelected(null)} />}
+      {selected && (
+        <TransactionDrawer
+          transaction={selected}
+          onClose={() => setSelected(null)}
+          onRefund={handleRefund}
+        />
+      )}
     </>
   )
 }
