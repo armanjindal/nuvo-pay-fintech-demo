@@ -1,6 +1,6 @@
 # CLAUDE.md — analysis/ workspace rules
 
-This is NovaPay's data-science workspace, separate from production code. Exploratory
+This is NuvoPay's data-science workspace, separate from production code. Exploratory
 work is lower-stakes than a product change: **no plan mode, no PR — iterate freely.**
 The conventions below keep it clean and repeatable.
 
@@ -9,7 +9,7 @@ The conventions below keep it clean and repeatable.
   (e.g. `analysis/2026-07-07-duplicate-charge-incident/`). Scripts, intermediate
   files, and outputs all stay inside that folder. Never mix two analyses.
 - **Inputs are CSV exports** (e.g. `analysis/transactions.csv` from the ops export).
-  Analysis code never reads or writes the live `novapay.db`.
+  Analysis code never reads or writes the live `nuvopay.db`.
 - **The deliverable is `dashboard.html`** — one self-contained file (inline styles and
   charts, no external CDNs), headline numbers on top, supporting charts below. Anyone
   can open it in a browser with nothing to install.

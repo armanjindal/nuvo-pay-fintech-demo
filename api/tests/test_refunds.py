@@ -6,8 +6,8 @@ import os
 import tempfile
 
 _tmp = tempfile.mkdtemp()
-os.environ["NOVAPAY_DB"] = os.path.join(_tmp, "test.db")
-os.environ["NOVAPAY_LOG"] = os.path.join(_tmp, "api.log")
+os.environ["NUVOPAY_DB"] = os.path.join(_tmp, "test.db")
+os.environ["NUVOPAY_LOG"] = os.path.join(_tmp, "api.log")
 
 from fastapi.testclient import TestClient
 

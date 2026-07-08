@@ -1,10 +1,10 @@
-"""NovaPay API — wires the routers together and creates the DB on startup."""
+"""NuvoPay API — wires the routers together and creates the DB on startup."""
 from fastapi import FastAPI
 
 from api import charges, customers, metrics, refunds, transactions
 from api.db import init_db
 
-app = FastAPI(title="NovaPay API")
+app = FastAPI(title="NuvoPay API")
 
 init_db()
 

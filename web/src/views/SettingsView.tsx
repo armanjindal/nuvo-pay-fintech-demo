@@ -1,10 +1,10 @@
 export default function SettingsView() {
   const rows: [string, string][] = [
-    ['Account', 'NovaPay, Inc.'],
+    ['Account', 'NuvoPay, Inc.'],
     ['Environment', 'Live'],
     ['Region', 'us-east-1'],
     ['API version', '2026-06-01'],
-    ['Statement descriptor', 'NOVAPAY'],
+    ['Statement descriptor', 'NUVOPAY'],
     ['Default currency', 'USD'],
   ]
   return (

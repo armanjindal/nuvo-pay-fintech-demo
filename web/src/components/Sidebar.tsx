@@ -40,7 +40,7 @@ export default function Sidebar({ active, onNavigate }: { active: View; onNaviga
     <aside className="sidebar">
       <div className="brand">
         <span className="brand-mark">N</span>
-        <span className="brand-name">NovaPay</span>
+        <span className="brand-name">NuvoPay</span>
       </div>
       <nav className="nav">
         {NAV.map((item) => (

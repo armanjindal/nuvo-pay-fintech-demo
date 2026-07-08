@@ -1,4 +1,4 @@
-"""Load generator for NovaPay.
+"""Load generator for NuvoPay.
 
 Synthesizes realistic charge traffic against the API and writes every attempt to
 a CSV. A fraction of requests "time out client-side" and retry with the SAME

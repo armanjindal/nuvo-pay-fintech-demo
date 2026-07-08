@@ -52,7 +52,7 @@ export default function PaymentsView() {
     <>
       <header className="view-header">
         <h1>Payments</h1>
-        <p className="view-sub">Every charge processed through NovaPay</p>
+        <p className="view-sub">Every charge processed through NuvoPay</p>
       </header>
 
       {metrics && <StatCards metrics={metrics} />}

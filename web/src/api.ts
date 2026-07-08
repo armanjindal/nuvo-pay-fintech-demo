@@ -1,4 +1,4 @@
-// Thin fetch client for the NovaPay API. All calls go through the Vite proxy to :8000.
+// Thin fetch client for the NuvoPay API. All calls go through the Vite proxy to :8000.
 
 export type Transaction = {
   id: string

@@ -1,4 +1,4 @@
-# NovaPay
+# NuvoPay
 
 Internal payments platform — charge processing, refunds, and the ops console the payments
 team uses to monitor transactions.
