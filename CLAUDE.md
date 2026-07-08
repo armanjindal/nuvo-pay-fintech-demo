@@ -1,6 +1,6 @@
-# CLAUDE.md — NovaPay Engineering Standards
+# CLAUDE.md — NuvoPay Engineering Standards
 
-NovaPay is a digital payments service. These standards apply to every change. Claude Code
+NuvoPay is a digital payments service. These standards apply to every change. Claude Code
 reads this file at the start of every session.
 
 ## Architecture
@@ -27,6 +27,8 @@ reads this file at the start of every session.
   Jira ticket: `<KEY>-<short-slug>` (e.g. `KAN-4-refund-drawer`).
 - Push, then open a pull request into `main` with `gh pr create`. Every PR references
   the Jira ticket that drove it.
+- **After opening the pull request, move its Jira ticket to "In Review"** and post the
+  PR link on the ticket, so the board reflects reality without anyone touching it.
 - Merging requires green CI and human approval — branch protection enforces this.
   Never merge a pull request yourself.
 
